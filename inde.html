@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+</head>
+
+<body>
+  
+</body>
+
+</html><!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบ Roblox Premium | RBLX-TMW v2.0</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS จำลองสไตล์ Premium Dark Mode --- */
+        :root {
+            --bg-deep: #0f0f0f;         /* พื้นหลังลึก */
+            --bg-card: #1c1c1c;         /* พื้นหลังการ์ด/แผงหลัก */
+            --bg-input: #282828;        /* พื้นหลังช่องกรอก */
+            --text-white: #e0e0e0;      /* สีข้อความหลัก */
+            --text-light: #a0a0a0;      /* สีข้อความรอง */
+            --primary-blue: #007bff;    /* สีน้ำเงินหลัก (Roblox Accent) */
+            --primary-yellow: #f7b32c;  /* สีเหลืองทอง (Credit/Highlight) */
+            --primary-red: #d9534f;     /* สีแดง (Danger) */
+            --primary-green: #5cb85c;   /* สีเขียว (Success) */
+            --tmw-orange: #ff7700;      /* TrueMoney Orange */
+            --border-radius-main: 10px;
+            --border-radius-small: 6px;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-deep);
+            color: var(--text-white);
+            margin: 0;
+            padding: 20px;
+            overflow: hidden; 
+            position: relative; 
+        }
+        
+        /* --- Canvas Background (คงเดิม) --- */
+        #bgCanvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; 
+            background-color: var(--bg-deep); 
+        }
+
+        /* --- Container หลักที่ปรับใหม่ --- */
+        .content-container {
+            background-color: var(--bg-card);
+            padding: 35px;
+            border-radius: var(--border-radius-main);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); /* เงาที่ลึกขึ้น */
+            width: 100%;
+            max-width: 420px; 
+            position: relative;
+            z-index: 1; 
+            transition: max-width 0.3s ease; /* เพิ่ม Transition */
+        }
+        
+        h2 {
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: var(--primary-blue);
+            text-align: center;
+        }
+
+        /* สไตล์สำหรับ Form Element */
+        input[type="text"], input[type="email"], input[type="password"], input[type="number"] {
+            display: block; width: 100%; padding: 12px; margin-bottom: 18px; 
+            border: 1px solid #3a3a3a; /* เพิ่มขอบเล็กน้อย */
+            border-radius: var(--border-radius-small); box-sizing: border-box; 
+            background-color: var(--bg-input);
+            color: var(--text-white); font-size: 15px;
+            transition: border-color 0.2s;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: var(--text-light);
+        }
+        
+        /* สไตล์ปุ่มหลัก */
+        .premium-button {
+            width: 100%; padding: 13px; color: var(--text-white); border: none;
+            border-radius: var(--border-radius-small); cursor: pointer; 
+            font-size: 16px; font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s; 
+            margin-top: 5px;
+        }
+        .premium-button:hover {
+            transform: translateY(-1px);
+        }
+        .premium-button:active {
+            transform: translateY(0);
+        }
+        
+        /* สีปุ่มเฉพาะ */
+        .btn-primary { background-color: var(--primary-blue); } 
+        .btn-secondary { background-color: #555; }
+        .btn-danger { background-color: var(--primary-red); }
+        .btn-tmw { background-color: var(--tmw-orange); } 
+        .btn-gacha { background-color: #7209b7; } /* สีม่วงเข้ม */
+        .btn-pink { background-color: #ff3864; } /* สีชมพูเข้ม */
+        
+        /* Dashboard Credit Display */
+        .credit-display {
+            background-color: var(--bg-input);
+            padding: 15px;
+            border-radius: var(--border-radius-small);
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        .credit-display p {
+            margin: 0;
+            font-size: 16px;
+            color: var(--text-light);
+        }
+        .credit-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-yellow);
+        }
+        
+        /* Table Style (ปรับใหม่) */
+        .data-table { 
+            width: 100%; border-collapse: separate; border-spacing: 0 8px; 
+            margin-top: 15px; font-size: 14px; 
+        }
+        .data-table th, .data-table td { 
+            padding: 12px 15px; text-align: left; 
+        }
+        .data-table th { 
+            background-color: var(--bg-input); color: var(--text-light); 
+            font-size: 13px; text-transform: uppercase; font-weight: 600;
+        }
+        .data-table tbody tr {
+            background-color: #282828; 
+            transition: background-color 0.2s;
+        }
+        .data-table tbody tr:hover {
+            background-color: #333;
+        }
+        .data-table tbody tr:first-child td:first-child { border-top-left-radius: var(--border-radius-small); }
+        .data-table tbody tr:first-child td:last-child { border-top-right-radius: var(--border-radius-small); }
+        .data-table tbody tr:last-child td:first-child { border-bottom-left-radius: var(--border-radius-small); }
+        .data-table tbody tr:last-child td:last-child { border-bottom-right-radius: var(--border-radius-small); }
+
+        .status-success { color: var(--primary-green); font-weight: 600; }
+        .status-pending { color: var(--primary-yellow); font-weight: 600; }
+        
+        .app-section { display: none; }
+        
+        /* --- Menu Pop-up / Hamburger Button --- */
+        #menuButton {
+            position: absolute; top: 20px; right: 20px; width: 45px; height: 45px;
+            background-color: var(--primary-blue); color: var(--text-white);
+            border: none; border-radius: 50%; font-size: 20px; cursor: pointer; 
+            z-index: 10; box-shadow: 0 4px 10px rgba(0, 123, 255, 0.4);
+            transition: background-color 0.2s;
+        }
+
+        #menuPopup {
+            display: none; position: absolute; top: 65px; right: 20px;
+            background-color: var(--bg-card); border-radius: var(--border-radius-small); 
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.6);
+            width: 220px; z-index: 9;
+            padding: 5px 0;
+            position: relative; 
+        }
+        
+        /* สไตล์ปุ่มปิดเมนู (ภายใน Pop-up) */
+        #closeMenuButton {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: none;
+            border: none;
+            color: var(--text-light); 
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+            line-height: 1;
+            font-weight: 300;
+            z-index: 10;
+        }
+
+        #closeMenuButton:hover {
+            color: var(--primary-red); 
+        }
+
+        /* ปุ่มกากบาทสำหรับปิด Section ที่เปิดอยู่ (Close Section Button) */
+        #closeSectionButton {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: var(--text-light); 
+            font-size: 28px;
+            cursor: pointer;
+            padding: 5px;
+            line-height: 1;
+            font-weight: 300;
+            z-index: 20; 
+            display: none; 
+        }
+
+        #closeSectionButton:hover {
+            color: var(--primary-red);
+        }
+        
+        .menu-item {
+            padding: 12px 15px; border-bottom: 1px solid #282828; cursor: pointer;
+            text-align: left; font-size: 15px; transition: background-color 0.1s;
+            font-weight: 400;
+        }
+        .menu-item:hover { background-color: #282828; }
+        .menu-item:last-child { border-bottom: none; }
+        
+        /* ลิงก์ย้อนกลับ/อื่นๆ */
+        .back-link {
+            all: unset; color: var(--primary-blue); cursor: pointer; 
+            font-size: 14px; margin-top: 20px; display: inline-block;
+            font-weight: 600;
+        }
+        .back-link:hover {
+            color: var(--primary-yellow);
+        }
+
+        /* Creator Balance Card */
+        .creator-balance-card {
+            background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+            padding: 25px;
+            border-radius: var(--border-radius-main);
+            border-left: 5px solid var(--tmw-orange);
+            margin-top: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        .creator-balance-card h4 {
+            color: var(--text-light);
+            margin-top: 0;
+            font-size: 15px;
+            font-weight: 400;
+        }
+        .creator-balance-card .balance-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary-yellow);
+        }
+
+        /* NEW: สไตล์สำหรับแบนเนอร์คำเตือนบน Dashboard */
+        .warning-banner {
+            background-color: #381a1a; /* พื้นหลังสีเข้มอมแดง */
+            border: 2px solid var(--primary-red);
+            padding: 15px;
+            border-radius: var(--border-radius-small);
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-white);
+            box-shadow: 0 4px 8px rgba(217, 83, 79, 0.2);
+            line-height: 1.4;
+        }
+
+        .warning-banner span {
+            font-size: 18px;
+            margin-right: 8px;
+            color: var(--primary-red);
+        }
+        
+    </style>
+</head>
+<body>
+
+    
+<canvas id="bgCanvas"></canvas>
+
+<div class="content-container">
+
+    <button id="closeSectionButton" onclick="closeCurrentSection()">✕</button>
+
+    <section id="authSection" class="app-section">
+        
+        <div id="loginFormSection">
+            <h2>🔐 เข้าสู่ระบบ</h2>
+            <form id="loginForm">
+                <label for="login-username">ชื่อผู้ใช้</label>
+                <input type="text" id="login-username" name="username" required>
+                <label for="login-password">รหัสผ่าน</label>
+                <input type="password" id="login-password" name="password" required>
+                <button type="submit" class="premium-button btn-primary">เข้าสู่ระบบ</button>
+            </form>
+            <div style="text-align: center; margin-top: 15px;">
+                <button onclick="showSection('resetFormSection')" class="back-link">ลืมรหัสผ่าน?</button>
+            </div>
+            <div style="text-align: center; margin-top: 10px; font-size: 14px;">
+                <span style="color: var(--text-light);">ยังไม่มีบัญชี?</span> <button onclick="showSection('signupFormSection')" class="back-link">สมัครบัญชีที่นี่</button>
+            </div>
+        </div>
+        
+        <div id="signupFormSection" style="display: none;">
+            <h2>📝 สมัครบัญชีใหม่</h2>
+            <form id="signupForm">
+                <label for="signup-username">ชื่อผู้ใช้:</label>
+                <input type="text" id="signup-username" name="username" required>
+                <label for="signup-password">รหัสผ่าน:</label>
+                <input type="password" id="signup-password" name="password" required>
+                <label for="confirm-password">ยืนยันรหัสผ่าน:</label>
+                <input type="password" id="confirm-password" name="confirm-password" required>
+                <button type="submit" class="premium-button btn-primary">สมัครบัญชี</button>
+            </form>
+            <div style="text-align: center; margin-top: 10px;">
+                <button onclick="showSection('loginFormSection')" class="back-link">« กลับไปเข้าสู่ระบบ</button>
+            </div>
+        </div>
+
+        <div id="resetFormSection" style="display: none;">
+            <h2>📧 กู้รหัสผ่าน</h2>
+            <p style="text-align: center; color: var(--text-light); font-size: 14px; margin-top: -10px;">กรุณากรอกอีเมลที่ใช้สมัครบัญชี</p>
+            <form id="resetForm">
+                <label for="reset-email">อีเมล:</label>
+                <input type="email" id="reset-email" name="email" required>
+                <button type="submit" class="premium-button btn-primary">ส่งลิงก์กู้รหัส</button>
+            </form>
+            <div style="text-align: center; margin-top: 10px;">
+                <button onclick="showSection('loginFormSection')" class="back-link">« กลับไปหน้าเข้าสู่ระบบ</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="dashboardSection" class="app-section">
+        
+        <button id="menuButton" onclick="togglePopupMenu()">☰</button> 
+
+        <div id="menuPopup">
+            <button id="closeMenuButton" onclick="togglePopupMenu()">✕</button>
+            
+            <div class="menu-item" onclick="showSection('topupSection')">🧡 เติมเงิน TrueMoney Wallet</div>
+            <div class="menu-item" onclick="showSection('redEnvelopeSection')">🧧 เติมซองอั่งเปา (ใช้เครดิต)</div>
+            <div class="menu-item" id="transferMenuItem" onclick="showSection('transferSection')">🎁 โอนเครดิต (Admin)</div>
+            <div class="menu-item" onclick="showSection('creditHistorySection')">📅 ประวัติเครดิตที่เติม</div>
+            <div class="menu-item" onclick="showSection('spinHistorySection')">📜 ประวัติการสุ่ม</div>
+            <div class="menu-item" onclick="showSection('creatorCreditSection')">⭐ เครดิตผู้สร้าง</div>
+            <div class="menu-item" onclick="showSection('contactSection')">📞 ช่องทางติดต่อ</div>
+            <div class="menu-item" onclick="logout()" style="color: var(--primary-red); font-weight: 600;">🚪 ออกจากระบบ</div>
+        </div>
+
+        <h2 id="welcomeMessage" style="text-align: center; margin-bottom: 10px; color: var(--text-white); font-weight: 600;">🎉 ยินดีต้อนรับ!</h2>
+        
+        <div class="warning-banner">
+            <span>🚫</span> ระบบนี้เป็นเพียง **ตัวทดลอง**<br>
+            **ห้ามใช้เงินจริงเด็ดขาด!**
+        </div>
+
+        <div class="credit-display">
+            <p>เครดิตคงเหลือ:</p>
+            <div class="credit-value"><span id="dashboardCredit">0</span> Coins</div>
+        </div>
+        
+        <button onclick="showSection('gachaSpinSection')" class="premium-button btn-gacha" style="padding: 20px; font-size: 18px; font-weight: 700;">
+            <span style="font-size: 24px; margin-right: 10px;">🎲</span> สุ่มสัตว์เลี้ยง Gacha
+        </button>
+
+    </section>
+    
+    <section id="transferSection" class="app-section">
+        <h2 style="color: var(--primary-green);">🎁 โอนเครดิต (Admin)</h2>
+        <p style="text-align: center; color: var(--text-light); font-size: 13px; margin-top: -15px; margin-bottom: 25px;">
+            **Admin/Creator Only:** ใช้ Creator Balance เพื่อโอนเครดิตให้ผู้ใช้
+        </p>
+
+        <div class="creator-balance-card" style="border-left-color: var(--primary-red);">
+            <h4>ยอด Creator Balance ที่ใช้โอน</h4>
+            <div class="balance-value" id="transferCreatorBalanceDisplay">
+                999,999 <span style="font-size: 16px; color: var(--primary-yellow);">Coins</span>
+            </div>
+        </div>
+
+        <form id="transferForm" style="margin-top: 20px;">
+            <label for="receiver-username">ชื่อผู้ใช้ของผู้รับ (ต้องมีในระบบ):</label>
+            <input type="text" id="receiver-username" name="receiver" required>
+            
+            <label for="transfer-amount">จำนวนเครดิตที่ต้องการโอน:</label>
+            <input type="number" id="transfer-amount" name="amount" min="1" required>
+            
+            <button type="submit" class="premium-button btn-green">ยืนยันการโอนเครดิต</button>
+        </form>
+
+        <div style="text-align: center;">
+            <button onclick="closeCurrentSection()" class="back-link">« กลับสู่หน้าแดชบอร์ด</button>
+        </div>
+    </section>
+
+    <section id="topupSection" class="app-section">
+        <h2 style="color: var(--tmw-orange);">🧡 เติมเงิน TrueMoney Wallet</h2>
+        <p style="text-align: center; color: var(--text-light); font-size: 13px; margin-top: -15px; margin-bottom: 25px;">
+            วางลิงก์ซองอั่งเปาเพื่อรับเครดิตเท่ามูลค่าเงินจริง (เครดิตจะถูกโอนเข้า Creator Balance)
+        </p>
+        <form id="topupForm">
+            <label for="truemoney-link">ลิงก์ซองอั่งเปา (URL):</label>
+            <input type="text" id="truemoney-link" name="link" required placeholder="https://gift.truemoney.com/campaign/?v=xxxxxx">
+            <button type="submit" class="premium-button btn-tmw">ยืนยันการเติมเงิน (โอนเข้า Creator)</button>
+        </form>
+        <div style="text-align: center;">
+            <button onclick="closeCurrentSection()" class="back-link">« กลับสู่หน้าแดชบอร์ด</button>
+        </div>
+    </section>
+
+    <section id="redEnvelopeSection" class="app-section">
+        <h2 style="color: var(--btn-pink);">🧧 เติมซองอั่งเปา (ใช้เครดิต)</h2>
+        <p style="text-align: center; color: var(--text-light); font-size: 13px; margin-top: -15px; margin-bottom: 25px;">
+            กรอกโค้ดอั่งเปาเพื่อรับเครดิตพิเศษ **(เงินจะมาจาก Creator Balance)**
+        </p>
+        <form id="redEnvelopeForm">
+            <label for="red-envelope-code">โค้ดซองอั่งเปา:</label>
+            <input type="text" id="red-envelope-code" name="code" required>
+            
+            <button type="submit" class="premium-button btn-pink">ยืนยันการรับเครดิต</button>
+        </form>
+        <div style="text-align: center;">
+            <button onclick="closeCurrentSection()" class="back-link">« กลับสู่หน้าแดชบอร์ด</button>
+        </div>
+    </section>
+
+    <section id="creditHistorySection" class="app-section">
+        <h2 style="color: var(--primary-yellow);">📅 ประวัติเครดิตเงินที่เติม</h2>
+        <table class="data-table">
+            <thead>
+                <tr><th>วันที่</th><th>รหัสอ้างอิง</th><th>จำนวน (Coins)</th><th>สถานะ</th></tr>
+            </thead>
+            <tbody id="transactionHistory">
+                <tr><td>2025-11-06</td><td>TXN100293847</td><td>1,000</td><td class="status-success">สำเร็จ</td></tr>
+                <tr><td>2025-10-30</td><td>TXN928374612</td><td>500</td><td class="status-success">สำเร็จ</td></tr>
+                <tr><td>2025-10-15</td><td>TXN009182736</td><td>3,000</td><td class="status-pending">รอตรวจสอบ</td></tr>
+            </tbody>
+        </table>
+        <div style="text-align: center;">
+            <button onclick="closeCurrentSection()" class="back-link">« กลับสู่หน้าแดชบอร์ด</button>
+        </div>
+    </section>
+
+    <section id="creatorCreditSection" class="app-section">
+        <h2 style="color: var(--primary-blue);">🏆 เครดิตผู้สร้าง</h2>
+        <div style="margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #282828; text-align: center;">
+            <h3 style="font-size: 18px; margin-top: 0; color: var(--primary-yellow);">[ชื่อผู้สร้าง/ชื่อทีม]</h3>
+            <p style="color: var(--text-light); font-size: 13px; margin: 5px 0;">ผู้พัฒนาหลักของระบบนี้</p>
+        </div>
+        
+        <div class="creator-balance-card">
+            <h4>ยอดคงเหลือของผู้สร้าง (Creator Balance)</h4>
+            <div class="balance-value" id="creatorBalanceDisplay">
+                999,999 <span style="font-size: 16px; color: var(--primary-yellow);">Coins</span>
+            </div>
+        </div>
+        
+        <button id="spawnCreditButton" onclick="showSection('creatorSpawnSection')" class="premium-button btn-gacha" style="margin-top: 20px; display: none;">
+            ✨ เสกเครดิต (Admin Access)
+        </button>
+        
+        <button id="createRedEnvelopeButton" onclick="showSection('creatorRedEnvelopeSection')" class="premium-button btn-pink" style="margin-top: 10px; display: none;">
+            🧧 สร้างซองอั่งเปา (Admin Access)
+        </button>
+
+        <div style="text-align: center; margin-top: 25px;">
+            <button onclick="closeCurrentSection()" class="back-link">« กลับสู่หน้าแดชบอร์ด</button>
+        </div>
+    </section>
+
+    <section id="creatorSpawnSection" class="app-section">
+        <h2 style="color: #7209b7;">✨ เสกเครดิต (Admin Only)</h2>
+        <p style="text-align: center; color: var(--text-light); font-size: 13px; margin-top: -15px; margin-bottom: 25px;">
+            **สำหรับผู้ดูแลเท่านั้น:** ยอดเสกเครดิตจะถูกเพิ่มเข้าใน Creator Balance
+        </p>
+
+        <form id="creatorSpawnForm">
+            <label for="spawn-amount">จำนวนเครดิตที่ต้องการเสก:</label>
+            <input type="number" id="spawn-amount" name="amount" min="1" max="1000000" value="1000" required>
+            
+            <label for="creator-username-check">ยืนยันชื่อผู้ใช้ (Admin/Creator):</label>
+            <input type="text" id="creator-username-check" name="creator-username-check" required>
+            
+            <button type="submit" class="premium-button btn-gacha">ยืนยันการเสกเครดิต</button>
+        </form>
+
+        <div style="text-align: center;">
+            <button onclick="showSection('creatorCreditSection')" class="back-link">« กลับหน้าเครดิตผู้สร้าง</button>
+        </div>
+    </section>
+
+    <section id="creatorRedEnvelopeSection" class="app-section">
+        <h2 style="color: var(--btn-pink);">🧧 สร้างซองอั่งเปา (ใช้ Creator Credit)</h2>
+        <p style="text-align: center; color: var(--text-light); font-size: 13px; margin-top: -15px; margin-bottom: 25px;">
+            โค้ดอั่งเปาจะใช้เครดิตใน Creator Balance เพื่อมอบให้ผู้ใช้
+        </p>
+        
+        <form id="createRedEnvelopeForm">
+            <label for="envelope-code">โค้ดอั่งเปา (เช่น GIFT100):</label>
+            <input type="text" id="envelope-code" name="code" required>
+            
+            <label for="envelope-amount">มูลค่าต่อการใช้ (Coins):</label>
+            <input type="number" id="envelope-amount" name="amount" min="1" required>
+            
+            <label for="envelope-uses">จำนวนครั้งที่ใช้ได้:</label>
+            <input type="number" id="envelope-uses" name="uses" min="1" required>
+            
+            <button type="submit" class="premium-button btn-pink">ยืนยันการสร้างโค้ด</button>
+        </form>
+        
+        <div style="margin-top: 30px; padding-top: 15px; border-top: 1px solid #282828;">
+            <h4 style="margin-bottom: 10px; color: var(--primary-yellow); font-weight: 600; font-size: 16px;">รายการโค้ดอั่งเปาที่ใช้งานได้:</h4>
+            <ul id="activeRedEnvelopes" style="list-style: none; padding: 0; font-size: 14px;">
+                <li style="color: var(--text-light);">ยังไม่มีโค้ดที่ถูกสร้าง</li>
+            </ul>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <button onclick="showSection('creatorCreditSection')" class="back-link">« กลับหน้าเครดิตผู้สร้าง</button>
+        </div>
+    </section>
+
+
+    <section id="gachaSpinSection" class="app-section">
+        <h2 style="color: var(--primary-yellow);">🎰 สุ่มสัตว์เลี้ยง Gacha</h2>
+        <div style="background-color: #383838; padding: 15px; border-radius: var(--border-radius-small); margin-bottom: 25px; font-size: 16px; font-weight: 600; color: var(--primary-red); text-align: center;">
+            ค่าสปิน: 20 เครดิต
+        </div>
+        <div class="credit-display" style="margin-bottom: 25px;">
+            <p>เครดิตคงเหลือ:</p>
+            <div class="credit-value"><span id="currentCredit">0</span></div>
+        </div>
+
+        <button id="spinButton" class="premium-button btn-gacha">สุ่มเลย! (20 เครดิต)</button>
+
+        <div id="resultDisplay" style="text-align: center; margin-top: 30px; padding-top: 15px; border-top: 1px solid #282828;">
+            <h3 style="font-size: 18px; color: var(--primary-blue); margin-top: 0;">ผลลัพธ์: รอการสุ่ม...</h3>
+            <p id="petResult" style="font-size: 20px; font-weight: 600; color: var(--primary-green);"></p>
+        </div>
+
+        <div style="text-align: center;">
+            <button onclick="closeCurrentSection()" class="back-link">« กลับสู่หน้าแดชบอร์ด</button>
+        </div>
+    </section>
+    
+    <section id="spinHistorySection" class="app-section">
+        <h2 style="color: #7209b7;">📜 ประวัติการสุ่มสัตว์เลี้ยง</h2>
+        <table class="data-table">
+            <thead>
+                <tr><th style="width: 30%;">เวลา</th><th style="width: 45%;">ไอเท็มที่ได้</th><th style="width: 25%;">ราคา</th></tr>
+            </thead>
+            <tbody id="spinHistoryTableBody">
+                <tr><td colspan="3" style="text-align: center; color: var(--text-light);">ยังไม่มีประวัติการสุ่ม</td></tr>
+            </tbody>
+        </table>
+        <div style="text-align: center;">
+            <button onclick="closeCurrentSection()" class="back-link">« กลับสู่หน้าแดชบอร์ด</button>
+        </div>
+    </section>
+
+    <section id="contactSection" class="app-section">
+        <h2 style="color: var(--primary-blue);">📞 ช่องทางติดต่อ</h2>
+        <p style="text-align: center; color: var(--text-light); font-size: 13px; margin-top: -15px; margin-bottom: 25px;">หากมีข้อสงสัย, ปัญหา, หรือต้องการแจ้งเรื่องเร่งด่วน</p>
+
+        <div style="background-color: #282828; padding: 20px; border-radius: var(--border-radius-small); margin-bottom: 15px; border-left: 3px solid var(--primary-yellow);">
+            <h4 style="color: var(--primary-yellow); margin-top: 0; font-size: 16px; font-weight: 600;">ฝ่ายสนับสนุน (Support)</h4>
+            <p style="margin: 5px 0; font-size: 14px;">อีเมล: <strong style="color: var(--text-white);">support@example.com</strong></p>
+            <p style="margin: 5px 0; font-size: 14px;">Discord: <strong style="color: var(--text-white);">AdminUser#1234</strong></p>
+        </div>
+        
+        <div style="background-color: #282828; padding: 20px; border-radius: var(--border-radius-small); border-left: 3px solid var(--primary-blue);">
+            <h4 style="color: var(--primary-blue); margin-top: 0; font-size: 16px; font-weight: 600;">ผู้สร้าง (Creator)</h4>
+            <p style="margin: 5px 0; font-size: 14px;">Facebook: <strong style="color: var(--text-white);">facebook.com/CreatorName</strong></p>
+            <p style="margin: 5px 0; font-size: 14px;">เว็บไซต์: <strong style="color: var(--text-white);">creatorwebsite.com</strong></p>
+        </div>
+
+        <div style="text-align: center; margin-top: 25px;">
+            <button onclick="closeCurrentSection()" class="back-link">« กลับสู่หน้าแดชบอร์ด</button>
+        </div>
+    </section>
+
+
+</div>
+
+<script>
+    // ************************************************
+    // --- ฟังก์ชันหลักในการสลับหน้า (SPA Logic) และตัวแปร ---
+    // ************************************************
+    const allSections = document.querySelectorAll('.app-section');
+    // const logoImage = document.getElementById('logoImage'); // ลบการอ้างอิงถึง logoImage
+    const menuPopup = document.getElementById('menuPopup');
+    
+    let currentUsername = ""; 
+    let spinHistory = []; 
+    let userBalances = {}; 
+
+    // รายชื่อผู้ใช้ที่มีสิทธิ์ Admin/Creator 
+    const adminUsers = ['admin', 'ฆวยไร']; 
+    let creatorBalance = 0; 
+    let redEnvelopeCodes = {}; 
+    
+    // NEW: จำลองข้อมูล TrueMoney Wallet Link
+    // Key คือโค้ดที่อยู่หลัง ?v= ใน URL, Value คือมูลค่าเงินจริง (บาท)
+    let tmwLinkValues = {
+        'ABC100': 100, // ลิงก์นี้มีมูลค่า 100 บาท
+        'DEF50': 50,   // ลิงก์นี้มีมูลค่า 50 บาท
+        'GHI10': 10,   // ลิงก์นี้มีมูลค่า 10 บาท
+        'NEW15': 15    // ลิงก์ใหม่ 15 บาท
+    }; 
+    let usedTmwLinks = {}; // เก็บลิงก์ที่ถูกใช้ไปแล้ว
+
+    // ************************************************
+    // --- ฟังก์ชัน Local Storage / Data Handling ---
+    // ************************************************
+
+    // โหลดยอดคงเหลือผู้สร้างจาก Local Storage
+    function loadCreatorBalance() {
+        const balance = localStorage.getItem('creatorBalance');
+        if (balance) {
+            creatorBalance = parseInt(balance);
+        } else {
+            creatorBalance = 999999; 
+        }
+        const formattedBalance = creatorBalance.toLocaleString();
+        
+        document.getElementById('creatorBalanceDisplay').innerHTML = `${formattedBalance} <span style="font-size: 16px; color: var(--primary-yellow);">Coins</span>`;
+        
+        const transferCreatorBalanceDisplay = document.getElementById('transferCreatorBalanceDisplay');
+        if (transferCreatorBalanceDisplay) transferCreatorBalanceDisplay.innerHTML = `${formattedBalance} <span style="font-size: 16px; color: var(--primary-yellow);">Coins</span>`;
+    }
+
+    // บันทึกยอดคงเหลือผู้สร้างลงใน Local Storage
+    function saveCreatorBalance() {
+        localStorage.setItem('creatorBalance', creatorBalance);
+        
+        const formattedBalance = creatorBalance.toLocaleString();
+
+        document.getElementById('creatorBalanceDisplay').innerHTML = `${formattedBalance} <span style="font-size: 16px; color: var(--primary-yellow);">Coins</span>`;
+        
+        const transferCreatorBalanceDisplay = document.getElementById('transferCreatorBalanceDisplay');
+        if (transferCreatorBalanceDisplay) transferCreatorBalanceDisplay.innerHTML = `${formattedBalance} <span style="font-size: 16px; color: var(--primary-yellow);">Coins</span>`;
+    }
+    
+    // โหลด/บันทึกข้อมูลซองอั่งเปา (Red Envelope)
+    function loadRedEnvelopeCodes() {
+        const codes = localStorage.getItem('redEnvelopeCodes');
+        if (codes) {
+            redEnvelopeCodes = JSON.parse(codes);
+        }
+    }
+
+    function saveRedEnvelopeCodes() {
+        localStorage.setItem('redEnvelopeCodes', JSON.stringify(redEnvelopeCodes));
+        renderActiveRedEnvelopes(); 
+    }
+    
+    // โหลด/บันทึกลิงก์ TrueMoney ที่ถูกใช้แล้ว
+    function loadUsedTmwLinks() {
+        const links = localStorage.getItem('usedTmwLinks');
+        if (links) {
+            usedTmwLinks = JSON.parse(links);
+        }
+    }
+
+    function saveUsedTmwLinks() {
+        localStorage.setItem('usedTmwLinks', JSON.stringify(usedTmwLinks));
+    }
+
+
+    // โหลดบัญชีผู้ใช้และยอดเงินจาก Local Storage
+    function loadUsersAndBalances() {
+        // 1. โหลดข้อมูลการเข้าสู่ระบบ
+        const users = localStorage.getItem('registeredUsers');
+        let initialUsers = {
+            "admin": "123456", 
+            "testuser": "password123",
+            "ฆวยไร": "12345" 
+        };
+        const registeredUsers = users ? { ...initialUsers, ...JSON.parse(users) } : initialUsers;
+        
+        // 2. โหลดยอดเงินของผู้ใช้
+        const balances = localStorage.getItem('userBalances');
+        if (balances) {
+            userBalances = JSON.parse(balances);
+        } else {
+            Object.keys(registeredUsers).forEach(user => {
+                if (userBalances[user] === undefined) {
+                    userBalances[user] = 0;
+                }
+            });
+        }
+        
+        saveUserBalances();
+        
+        return registeredUsers;
+    }
+
+    // บันทึกยอดเงินของผู้ใช้ทั้งหมดลงใน Local Storage
+    function saveUserBalances() {
+        localStorage.setItem('userBalances', JSON.stringify(userBalances));
+        updateCreditDisplay();
+    }
+
+    // ตรวจสอบสิทธิ์ Admin/Creator
+    function isAdmin(username) {
+        return adminUsers.includes(username);
+    }
+    
+    let registeredUsers = loadUsersAndBalances(); 
+    loadRedEnvelopeCodes(); 
+    loadUsedTmwLinks();
+    
+    // โหลดประวัติสุ่มจาก Local Storage
+    function loadSpinHistory() {
+        const history = localStorage.getItem('spinHistory');
+        if (history) {
+            spinHistory = JSON.parse(history);
+        }
+    }
+    loadSpinHistory();
+    
+    function saveSpinHistory() {
+        localStorage.setItem('spinHistory', JSON.stringify(spinHistory));
+    }
+
+
+    // ************************************************
+    // --- ฟังก์ชัน UI/Navigation ---
+    // ************************************************
+
+    // NEW: ฟังก์ชันสำหรับปิด Section ปัจจุบัน และกลับไปหน้า Dashboard
+    function closeCurrentSection() {
+        showSection('dashboardSection');
+    }
+    
+    // แก้ไขแล้ว: ฟังก์ชันนี้จะถูกเรียกเมื่อคลิกปุ่มเมนู หรือ ปุ่มกากบาทในเมนู
+    function togglePopupMenu() {
+        menuPopup.style.display = menuPopup.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function updateCreditDisplay() {
+        const credit = userBalances[currentUsername] || 0;
+        const creditText = credit.toLocaleString();
+        
+        const dashboardCreditDisplay = document.getElementById('dashboardCredit');
+        if (dashboardCreditDisplay) dashboardCreditDisplay.textContent = creditText;
+
+        const currentCreditDisplay = document.getElementById('currentCredit');
+        if (currentCreditDisplay) currentCreditDisplay.textContent = creditText;
+        
+        const spinButton = document.getElementById('spinButton');
+        const spinCost = 20;
+        if (spinButton) {
+            if (credit < spinCost) {
+                spinButton.disabled = true;
+                spinButton.textContent = 'เครดิตไม่พอ';
+            } else {
+                spinButton.disabled = false;
+                spinButton.textContent = `สุ่มเลย! (${spinCost} เครดิต)`;
+            }
+        }
+    }
+    
+    function renderActiveRedEnvelopes() {
+        const ul = document.getElementById('activeRedEnvelopes');
+        if (!ul) return; 
+
+        ul.innerHTML = '';
+        const activeCodes = Object.keys(redEnvelopeCodes);
+
+        if (activeCodes.length === 0) {
+            ul.innerHTML = '<li style="color: var(--text-light);">ยังไม่มีโค้ดที่ถูกสร้าง</li>';
+            return;
+        }
+
+        activeCodes.forEach(code => {
+            const data = redEnvelopeCodes[code];
+            const status = data.uses < data.maxUses ? '✅' : '🚫';
+            const li = document.createElement('li');
+            li.style.marginBottom = '8px';
+            li.innerHTML = `<strong>${code}</strong> | มูลค่า: ${data.amount.toLocaleString()} | ใช้แล้ว: ${data.uses}/${data.maxUses} ${status}`;
+            ul.appendChild(li);
+        });
+    }
+
+
+    function showSection(sectionId) {
+        menuPopup.style.display = 'none';
+        
+        // NEW: ควบคุมปุ่มปิด ✕
+        const closeButton = document.getElementById('closeSectionButton');
+
+        allSections.forEach(section => {
+            section.style.display = 'none';
+        });
+        
+        document.querySelector('.content-container').style.maxWidth = '420px';
+        // logoImage.style.display = 'block'; // บรรทัดนี้ถูกลบ
+        
+        // ตรวจสอบสถานะหน้า
+        const isDashboard = sectionId === 'dashboardSection';
+        const isAuth = ['loginFormSection', 'signupFormSection', 'resetFormSection'].includes(sectionId);
+
+        // ควบคุมปุ่มเมนูแฮมเบอร์เกอร์
+        document.getElementById('menuButton').style.display = isDashboard ? 'block' : 'none';
+        
+        // ควบคุมปุ่มปิด ✕ (แสดงเมื่อไม่อยู่หน้า Dashboard หรือหน้า Auth)
+        closeButton.style.display = (isDashboard || isAuth) ? 'none' : 'block';
+
+
+        if (isAuth) {
+            document.getElementById('authSection').style.display = 'block';
+            document.getElementById('loginFormSection').style.display = 'none';
+            document.getElementById('signupFormSection').style.display = 'none';
+            document.getElementById('resetFormSection').style.display = 'none';
+            document.getElementById(sectionId).style.display = 'block';
+        } else {
+            // **ป้องกันการเข้าถึงหน้าสำหรับ Admin เท่านั้น**
+            if (sectionId === 'transferSection' || sectionId === 'creatorSpawnSection' || sectionId === 'creatorRedEnvelopeSection') {
+                if (!isAdmin(currentUsername)) {
+                    alert('🚫 คุณไม่มีสิทธิ์เข้าถึงหน้านี้ (Admin Only)');
+                    showSection('dashboardSection');
+                    return;
+                }
+            }
+            
+            document.getElementById(sectionId).style.display = 'block';
+            
+            if (sectionId === 'dashboardSection') {
+                document.getElementById('welcomeMessage').textContent = `🎉 ยินดีต้อนรับ, ${currentUsername}!`;
+                updateCreditDisplay();
+            } else if (sectionId === 'transferSection' || sectionId === 'creatorCreditSection') {
+                 loadCreatorBalance();
+                 
+                 if (sectionId === 'creatorCreditSection' && isAdmin(currentUsername)) {
+                    document.getElementById('spawnCreditButton').style.display = 'block'; 
+                    document.getElementById('createRedEnvelopeButton').style.display = 'block'; 
+                 }
+            } else if (sectionId === 'creditHistorySection' || sectionId === 'spinHistorySection') {
+                 // ขยายหน้าจอสำหรับหน้าประวัติ
+                 document.querySelector('.content-container').style.maxWidth = '650px';
+                 if (sectionId === 'spinHistorySection') {
+                     renderSpinHistory();
+                 }
+            } else if (sectionId === 'gachaSpinSection') {
+                updateCreditDisplay();
+            } else if (sectionId === 'creatorSpawnSection') {
+                document.getElementById('creator-username-check').value = currentUsername; 
+            } else if (sectionId === 'creatorRedEnvelopeSection') { 
+                renderActiveRedEnvelopes(); 
+            }
+        }
+    }
+    
+    function logout() {
+        menuPopup.style.display = 'none';
+        currentUsername = ""; 
+        alert("คุณออกจากระบบแล้ว");
+        showSection('authSection');
+        showSection('loginFormSection'); 
+    }
+
+    // ************************************************
+    // --- 1. จัดการฟอร์ม Authentication ---
+    // ************************************************
+
+    // Login (เหมือนเดิม)
+    document.getElementById('loginForm').addEventListener('submit', function(event) {
+        event.preventDefault(); 
+        const username = document.getElementById('login-username').value;
+        const password = document.getElementById('login-password').value;
+        
+        if (registeredUsers[username] && registeredUsers[username] === password) {
+            currentUsername = username; 
+            
+            if (userBalances[currentUsername] === undefined) {
+                userBalances[currentUsername] = 0;
+                saveUserBalances();
+            }
+            
+            alert(`🔑 เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับ ${username}`);
+            document.getElementById('loginForm').reset();
+            showSection('dashboardSection'); 
+        } else {
+            alert('❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง! หากไม่มีบัญชี กรุณาสมัครบัญชี');
+        }
+    });
+
+    // Sign Up (เหมือนเดิม)
+    document.getElementById('signupForm').addEventListener('submit', function(event) {
+        event.preventDefault(); 
+        const newUsername = document.getElementById('signup-username').value;
+        const newPassword = document.getElementById('signup-password').value;
+        const confirmPassword = document.getElementById('confirm-password').value; 
+
+        if (newPassword !== confirmPassword) {
+            alert('⚠️ รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน!');
+            return;
+        }
+
+        if (registeredUsers[newUsername]) {
+            alert(`⚠️ ชื่อผู้ใช้ ${newUsername} ถูกใช้ไปแล้ว กรุณาเลือกชื่ออื่น!`);
+            return;
+        }
+        
+        registeredUsers[newUsername] = newPassword;
+        userBalances[newUsername] = 0; 
+        
+        localStorage.setItem('registeredUsers', JSON.stringify(registeredUsers)); 
+        saveUserBalances();
+        
+        alert(`✔️ สร้างรหัสสำเร็จ! บัญชี ${newUsername} ถูกสร้างแล้วและถูกบันทึกไว้ในเครื่อง`);
+        
+        document.getElementById('signupForm').reset();
+        setTimeout(() => showSection('loginFormSection'), 1500); 
+    });
+    
+    // Reset Password (เหมือนเดิม)
+    document.getElementById('resetForm').addEventListener('submit', function(event) {
+        event.preventDefault(); 
+        const email = document.getElementById('reset-email').value;
+        alert(`📧 ส่งคำขอกู้รหัสไปยังอีเมล ${email} เรียบร้อยแล้ว!`);
+        document.getElementById('resetForm').reset();
+        setTimeout(() => showSection('loginFormSection'), 1500); 
+    });
+
+    // ************************************************
+    // --- 2. จัดการฟอร์มเติมเงิน TrueMoney Wallet (Updated) ---
+    // ************************************************
+    
+    document.getElementById('topupForm').addEventListener('submit', function(event) {
+        event.preventDefault(); 
+        const link = document.getElementById('truemoney-link').value.trim();
+        
+        // Regex จำลองรูปแบบลิงก์ TrueMoney (https://gift.truemoney.com/campaign/?v=xxxxxx)
+        const linkRegex = /https:\/\/gift\.truemoney\.com\/campaign\/\?v=([A-Za-z0-9]+)/;
+        const match = link.match(linkRegex);
+
+        if (!match) {
+            alert('❌ รูปแบบลิงก์ TrueMoney Wallet ไม่ถูกต้อง! โปรดตรวจสอบลิงก์อีกครั้ง');
+            return;
+        }
+
+        const linkCode = match[1]; // โค้ดที่อยู่หลัง ?v=
+
+        if (usedTmwLinks[linkCode]) {
+            alert('🚫 ลิงก์ TrueMoney Wallet นี้ถูกใช้งานไปแล้ว');
+            return;
+        }
+        
+        const amount = tmwLinkValues[linkCode]; // ตรวจสอบมูลค่าเงินจริง
+
+        if (!amount) {
+            alert('❌ ไม่พบข้อมูลมูลค่าสำหรับลิงก์นี้ (โค้ดไม่ถูกต้องหรือหมดอายุ)');
+            return;
+        }
+
+        // 1. บันทึกลิงก์ว่าถูกใช้แล้ว
+        usedTmwLinks[linkCode] = { user: currentUsername, amount: amount, time: new Date().toLocaleString() };
+        saveUsedTmwLinks();
+        
+        // 2. โอนเงินเข้า Creator Balance
+        creatorBalance += amount;
+        saveCreatorBalance(); 
+        
+        // 3. เพิ่มเครดิตเข้าบัญชีผู้ใช้ (Coins เท่ากับมูลค่าเงินจริง)
+        userBalances[currentUsername] = (userBalances[currentUsername] || 0) + amount;
+        saveUserBalances(); 
+        
+        alert(`✅ เติมเงินสำเร็จ! ได้รับ ${amount.toLocaleString()} Coins มูลค่า ${amount} บาท ถูกโอนเข้า Creator Balance แล้ว`);
+        
+        document.getElementById('truemoney-link').value = ''; 
+        showSection('dashboardSection');
+    });
+    
+    // ************************************************
+    // --- 3. จัดการฟอร์มโอนเครดิต (Transfer Credit) (ADMIN ONLY) ---
+    // ************************************************
+    document.getElementById('transferForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        if (!isAdmin(currentUsername)) {
+            alert('🚫 การดำเนินการล้มเหลว: เฉพาะผู้ดูแลระบบเท่านั้นที่โอนเครดิตได้');
+            showSection('dashboardSection');
+            return;
+        }
+
+        const receiver = document.getElementById('receiver-username').value.trim();
+        const amount = parseInt(document.getElementById('transfer-amount').value);
+
+        if (currentUsername === receiver) {
+            alert('🚫 คุณไม่สามารถโอนเครดิตให้บัญชีของคุณเองได้!');
+            return;
+        }
+        
+        if (!registeredUsers[receiver]) {
+            alert(`❌ ไม่พบชื่อผู้ใช้ "${receiver}" ในระบบ!`);
+            return;
+        }
+        
+        if (amount <= 0 || isNaN(amount)) {
+            alert('⚠️ จำนวนเครดิตต้องเป็นตัวเลขที่มากกว่า 0');
+            return;
+        }
+
+        if (creatorBalance < amount) {
+            alert(`💰 Creator Balance ไม่พอ! คุณมี ${creatorBalance.toLocaleString()} Coins แต่ต้องการโอน ${amount.toLocaleString()} Coins`);
+            return;
+        }
+
+        creatorBalance -= amount;
+        saveCreatorBalance(); 
+        
+        userBalances[receiver] = (userBalances[receiver] || 0) + amount;
+        saveUserBalances(); 
+
+        alert(`✅ โอนเครดิตสำเร็จ! โอน ${amount.toLocaleString()} Coins จาก Creator Balance ให้ ${receiver} เรียบร้อยแล้ว`);
+        
+        document.getElementById('transferForm').reset();
+        showSection('dashboardSection');
+    });
+    
+    // ************************************************
+    // --- 4. จัดการ Gacha Spin และประวัติการสุ่ม (Updated) ---
+    // ************************************************
+    const spinCost = 20;
+    const items = [
+        { name: 'แมว', emoji: '🐱', rarity: 0.50 }, 
+        { name: 'หมา', emoji: '🐶', rarity: 0.35 }, 
+        { name: 'ไก่', emoji: '🐔', rarity: 0.15 }
+    ];
+
+    function getRandomItem() {
+        let random = Math.random();
+        let cumulativeRarity = 0;
+        for (const item of items) {
+            cumulativeRarity += item.rarity;
+            if (random < cumulativeRarity) {
+                return item;
+            }
+        }
+        return items[0]; 
+    }
+    
+    function renderSpinHistory() {
+        const tableBody = document.getElementById('spinHistoryTableBody');
+        tableBody.innerHTML = ''; 
+
+        if (spinHistory.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--text-light); padding: 20px;">ยังไม่มีประวัติการสุ่ม</td></tr>';
+            return;
+        }
+        
+        // กรองเฉพาะประวัติของผู้ใช้ปัจจุบัน
+        const currentUserHistory = spinHistory.filter(item => item.user === currentUsername);
+
+        if (currentUserHistory.length === 0) {
+             tableBody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--text-light); padding: 20px;">ยังไม่มีประวัติการสุ่มสำหรับบัญชีนี้</td></tr>';
+            return;
+        }
+
+        currentUserHistory.forEach(item => {
+            const row = tableBody.insertRow();
+            row.innerHTML = `
+                <td>${item.time}</td>
+                <td><span style="font-size: 18px;">${item.emoji}</span> ${item.item}</td>
+                <td>${item.cost}</td>
+            `;
+        });
+    }
+
+
+    document.getElementById('spinButton').addEventListener('click', function() {
+        if ((userBalances[currentUsername] || 0) < spinCost) {
+            alert('เครดิตไม่พอสำหรับสปิน!');
+            return;
+        }
+
+        userBalances[currentUsername] -= spinCost;
+        saveUserBalances();
+        
+        const resultDisplay = document.getElementById('petResult');
+        const spinButton = document.getElementById('spinButton');
+
+        resultDisplay.textContent = 'กำลังสุ่ม...';
+        document.getElementById('resultDisplay').querySelector('h3').textContent = 'ผลลัพธ์:';
+        spinButton.disabled = true;
+
+        setTimeout(() => {
+            const winningItem = getRandomItem();
+            
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            spinHistory.unshift({
+                user: currentUsername, // เพิ่มชื่อผู้ใช้
+                time: timeString,
+                item: winningItem.name,
+                emoji: winningItem.emoji,
+                cost: spinCost
+            });
+            saveSpinHistory(); // บันทึกประวัติ
+
+            
+            document.getElementById('resultDisplay').querySelector('h3').textContent = '⭐ ยินดีด้วย!';
+            resultDisplay.innerHTML = `${winningItem.emoji} คุณได้รับ **${winningItem.name}**!`;
+            
+            spinButton.disabled = false;
+            updateCreditDisplay();
+
+        }, 1000); 
+    });
+
+
+    // ************************************************
+    // --- 5. จัดการฟอร์มผู้สร้าง/ผู้ดูแล (Admin Only) ---
+    // ************************************************
+    
+    // 5.1 เสกเครดิต (Spawn Credit) 
+    document.getElementById('creatorSpawnForm').addEventListener('submit', function(event) {
+        event.preventDefault(); 
+
+        const checkUsername = document.getElementById('creator-username-check').value;
+        const amount = parseInt(document.getElementById('spawn-amount').value);
+
+        if (!isAdmin(checkUsername)) {
+            alert(`❌ ชื่อผู้ใช้ "${checkUsername}" ไม่มีสิทธิ์ Admin! การเสกเครดิตถูกยกเลิก`);
+            document.getElementById('creatorSpawnForm').reset();
+            return;
+        }
+        
+        if (amount < 1 || isNaN(amount)) {
+             alert('⚠️ ต้องใส่จำนวนเครดิตมากกว่า 0');
+             return;
+        }
+
+        creatorBalance += amount;
+        saveCreatorBalance(); 
+        
+        alert(`✅ เสกเครดิตสำเร็จ! จำนวน ${amount.toLocaleString()} Coins ถูกเพิ่มเข้าใน Creator Balance`);
+        
+        document.getElementById('creatorSpawnForm').reset();
+        document.getElementById('creator-username-check').value = checkUsername; 
+        
+        showSection('creatorCreditSection');
+    });
+    
+    // 5.2 สร้างซองอั่งเปา (Create Red Envelope) 
+    document.getElementById('createRedEnvelopeForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+        
+        if (!isAdmin(currentUsername)) {
+            alert('🚫 การดำเนินการล้มเหลว: เฉพาะผู้ดูแลระบบเท่านั้นที่สร้างโค้ดได้');
+            return;
+        }
+
+        const code = document.getElementById('envelope-code').value.toUpperCase().trim();
+        const amount = parseInt(document.getElementById('envelope-amount').value);
+        const maxUses = parseInt(document.getElementById('envelope-uses').value);
+        
+        if (redEnvelopeCodes[code]) {
+            alert(`⚠️ โค้ด "${code}" มีอยู่แล้ว กรุณาใช้โค้ดอื่น`);
+            return;
+        }
+        
+        if (amount < 1 || maxUses < 1 || isNaN(amount) || isNaN(maxUses)) {
+            alert('⚠️ มูลค่าและจำนวนครั้งที่ใช้ได้ต้องมากกว่า 0');
+            return;
+        }
+
+        redEnvelopeCodes[code] = {
+            amount: amount,
+            creator: currentUsername,
+            uses: 0,
+            maxUses: maxUses
+        };
+        
+        saveRedEnvelopeCodes();
+        
+        alert(`✅ สร้างโค้ดอั่งเปาสำเร็จ! โค้ด: ${code}, มูลค่า: ${amount.toLocaleString()}, ใช้ได้ ${maxUses} ครั้ง`);
+        
+        document.getElementById('createRedEnvelopeForm').reset();
+    });
+    
+    // ************************************************
+    // --- 6. ใช้ซองอั่งเปา (Red Envelope Form) ---
+    // ************************************************
+    document.getElementById('redEnvelopeForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+        
+        const code = document.getElementById('red-envelope-code').value.toUpperCase().trim();
+        const envelope = redEnvelopeCodes[code];
+        
+        if (!envelope) {
+            alert('❌ โค้ดอั่งเปาไม่ถูกต้องหรือไม่พบในระบบ');
+            return;
+        }
+        
+        if (envelope.uses >= envelope.maxUses) {
+            alert('🚫 โค้ดอั่งเปานี้ถูกใช้งานครบตามจำนวนที่กำหนดแล้ว');
+            return;
+        }
+        
+        const receivedAmount = envelope.amount;
+        
+        envelope.uses += 1;
+        
+        // **เงินเข้า Creator Balance**
+        creatorBalance += receivedAmount;
+        saveCreatorBalance(); 
+        
+        saveRedEnvelopeCodes();
+        
+        // อัปเดต User Balance
+        userBalances[currentUsername] = (userBalances[currentUsername] || 0) + receivedAmount;
+        saveUserBalances(); 
+
+        alert(`🧧 รับซองอั่งเปาสำเร็จ! ได้รับ ${receivedAmount.toLocaleString()} Coins (มูลค่าถูกโอนเข้า Creator Balance แล้ว)`);
+        
+        document.getElementById('red-envelope-code').value = ''; 
+        showSection('dashboardSection');
+    });
+
+
+    // ************************************************
+    // --- CANVAS ANIMATION LOGIC (เหมือนเดิม) ---
+    // ************************************************
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let circles = [];
+    const numCircles = 15; 
+    const colors = ['#007bff', '#e0e0e0']; // ใช้สีใหม่
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas); 
+    resizeCanvas(); 
+
+    class Circle {
+        constructor(x, y, radius, color, dx, dy) {
+            this.x = x;
+            this.y = y;
+            this.radius = radius;
+            this.color = color;
+            this.dx = dx; 
+            this.dy = dy; 
+        }
+
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2, false);
+            ctx.fillStyle = this.color;
+            ctx.fill();
+            ctx.closePath();
+        }
+
+        update() {
+            if (this.x + this.radius > canvas.width || this.x - this.radius < 0) {
+                this.dx = -this.dx;
+            }
+            if (this.y + this.radius > canvas.height || this.y - this.radius < 0) {
+                this.dy = -this.dy;
+            }
+
+            this.x += this.dx;
+            this.y += this.dy;
+
+            this.draw();
+        }
+    }
+
+    function initCircles() {
+        circles = [];
+        for (let i = 0; i < numCircles; i++) {
+            const radius = Math.random() * 20 + 10; 
+            const x = Math.random() * (canvas.width - radius * 2) + radius;
+            const y = Math.random() * (canvas.height - radius * 2) + radius;
+            const color = colors[Math.floor(Math.random() * colors.length)]; 
+            const dx = (Math.random() - 0.5) * 1.5; 
+            const dy = (Math.random() - 0.5) * 1.5;
+            circles.push(new Circle(x, y, radius, color, dx, dy));
+        }
+    }
+
+    function animateCircles() {
+        requestAnimationFrame(animateCircles); 
+        ctx.clearRect(0, 0, canvas.width, canvas.height); 
+
+        circles.forEach(circle => {
+            circle.update();
+        });
+    }
+
+    // เริ่มต้น Canvas Animation และโหลดยอดคงเหลือผู้สร้าง
+    initCircles();
+    animateCircles();
+    loadCreatorBalance(); 
+
+    // เริ่มต้นหน้าด้วย Login
+    showSection('authSection');
+    showSection('loginFormSection');
+</script>
+
+</body>
+</html>
